@@ -1,0 +1,22 @@
+[package]
+name = "pairwise"
+version = "0.1.0"
+description = "Pairwise - A/B image comparison viewer"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+name = "pairwise_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"

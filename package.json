@@ -1,0 +1,23 @@
+{
+  "name": "pairwise",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A/B image comparison viewer for Windows",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "licenses": "node scripts/third-party-licenses.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-dialog": "^2.8.4"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

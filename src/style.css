@@ -1,0 +1,562 @@
+:root {
+  color-scheme: dark;
+  --bg: #141414;
+  --tile: #1b1b1c;
+  --chrome: #1a1a1c;
+  --panel: rgba(30, 30, 34, 0.86);
+  --line: #2c2c30;
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --text: #e6e6e8;
+  --muted: #8b8b92;
+  --accent: #5ea0ff;
+  --danger: #ff6b6b;
+  --title-h: 30px;
+  --gap: 2px;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  font-size: 13px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+/* ---- タイトルバー ---- */
+
+#titlebar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--title-h);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+  background: var(--chrome);
+  border-bottom: 1px solid #222225;
+  z-index: 10;
+}
+/* 文字や図はドラッグ領域の邪魔をしないよう、マウスを素通りさせる */
+#titlebar > :not(.win-controls) {
+  pointer-events: none;
+}
+.logo {
+  width: 15px;
+  height: 15px;
+  stroke: none;
+}
+.logo-a {
+  fill: var(--text);
+}
+.logo-b {
+  fill: #6a6a72;
+}
+.app-name {
+  font-size: 12px;
+  color: #c9c9cf;
+}
+/* フォルダ名はウィンドウの中央に置く。左右の部品と重ならない幅で省略する */
+#folder {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 340px);
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #b4b4ba;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-controls {
+  display: flex;
+  height: 100%;
+  margin-left: auto;
+}
+.win-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #b4b4ba;
+  cursor: default;
+}
+.win-controls svg {
+  width: 8px;
+  height: 8px;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: geometricPrecision;
+}
+.win-controls svg * {
+  vector-effect: non-scaling-stroke;
+}
+.win-controls .ic-restore,
+body.maximized .win-controls .ic-max {
+  display: none;
+}
+body.maximized .win-controls .ic-restore {
+  display: block;
+}
+.win-controls button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.win-controls button[data-win="close"]:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+body.fullscreen #titlebar {
+  display: none;
+}
+
+/* ---- タイル ---- */
+
+#stage {
+  position: fixed;
+  inset: var(--title-h) 0 0 0;
+  display: grid;
+  gap: var(--gap);
+  background: var(--bg);
+}
+#stage[data-layout="1"] {
+  grid-template: 1fr / 1fr;
+}
+#stage[data-layout="2"] {
+  grid-template: 1fr / 1fr 1fr;
+}
+#stage[data-layout="4"] {
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+body.fullscreen #stage {
+  inset: 0;
+}
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  background: var(--tile);
+  cursor: default;
+  touch-action: none;
+}
+.tile[hidden] {
+  display: none;
+}
+body.panning,
+body.panning .tile {
+  cursor: grabbing;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+}
+.frame img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.frame img.pixelated {
+  image-rendering: pixelated;
+}
+
+/* アクティブなタイルの枠 */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  pointer-events: none;
+  transition: border-color 0.12s;
+}
+.tile.active::after {
+  border-color: var(--accent);
+}
+
+/* 左右半分のクリック位置を、触れたときだけ薄く示す */
+.hint {
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  border: solid rgba(255, 255, 255, 0.55);
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6));
+}
+.hint-prev {
+  left: 22px;
+  transform: rotate(135deg) scale(0.5);
+}
+.hint-next {
+  right: 22px;
+  transform: rotate(-45deg) scale(0.5);
+}
+.tile:hover .hint {
+  opacity: 0.6;
+}
+body.panning .hint,
+body.ui-idle .hint {
+  opacity: 0 !important;
+}
+
+/* ファイル名と番号。下部のバーと重ならないよう上に置く */
+.caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 7px 10px 18px;
+  background: linear-gradient(rgba(0, 0, 0, 0.5), transparent);
+  font-size: 12px;
+  color: #d8d8dc;
+  pointer-events: none;
+}
+.caption .name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.caption .counter {
+  flex: none;
+  color: #a8a8ae;
+  font-variant-numeric: tabular-nums;
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* ---- 空の状態 ---- */
+
+#empty {
+  position: fixed;
+  inset: var(--title-h) 0 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-bottom: 60px;
+}
+#empty[hidden] {
+  display: none;
+}
+#empty-sub {
+  margin: 0;
+  color: var(--muted);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn.primary {
+  height: 36px;
+  padding: 0 18px;
+  border: 0;
+  background: var(--accent);
+  color: #0b1424;
+  font-weight: 600;
+}
+.btn.primary:hover {
+  background: #79b1ff;
+}
+.keys {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 16px;
+  margin: 36px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.keys dt {
+  text-align: right;
+  color: #b4b4ba;
+}
+.keys dd {
+  margin: 0;
+}
+
+/* ---- 下部のフローティングバー ---- */
+
+#dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  z-index: 15;
+}
+body.ui-idle #dock,
+body.panning #dock {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dock-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.dock-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line-soft);
+}
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+}
+.seg button {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.seg button:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+.seg button.on {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+}
+
+#zoom {
+  min-width: 44px;
+  padding: 0 4px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+#zoom:empty {
+  display: none;
+}
+
+/* トグルスイッチ */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px 0 6px;
+  border-radius: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.switch:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.switch .track {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  border-radius: 8px;
+  background: #3a3a40;
+  transition: background 0.15s;
+}
+.switch .thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c9c9cf;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+.switch input:checked + .track {
+  background: var(--danger);
+}
+.switch input:checked + .track .thumb {
+  transform: translateX(14px);
+  background: #fff;
+}
+
+/* 言語メニュー */
+.lang {
+  position: relative;
+}
+#lang-code {
+  color: var(--muted);
+  font-size: 12px;
+}
+#lang-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: rgba(32, 32, 36, 0.97);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+#lang-menu[hidden] {
+  display: none;
+}
+#lang-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+#lang-menu button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+#lang-menu button::before {
+  content: "";
+  width: 12px;
+  text-align: center;
+  color: var(--accent);
+}
+#lang-menu button.on::before {
+  content: "✓";
+}
+
+/* ---- ドロップとお知らせ ---- */
+
+#drop-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 30, 48, 0.55);
+  border: 2px dashed var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+  z-index: 20;
+}
+#drop-overlay span {
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+}
+body.dropping #drop-overlay {
+  opacity: 1;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 70px;
+  max-width: min(80vw, 720px);
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(32, 32, 36, 0.94);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    transform 0.15s,
+    bottom 0.2s;
+  pointer-events: none;
+  z-index: 30;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.ui-idle #toast {
+  bottom: 24px;
+}
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#toast[data-kind="error"] {
+  border-color: var(--danger);
+  color: #ffd0d0;
+}

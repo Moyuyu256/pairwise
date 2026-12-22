@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pairwise</title>
+  </head>
+  <body class="empty">
+    <header id="titlebar" data-tauri-drag-region>
+      <svg class="logo" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1.5" y="4" width="5.5" height="8" rx="1" class="logo-b" />
+        <rect x="9" y="4" width="5.5" height="8" rx="1" class="logo-a" />
+      </svg>
+      <span class="app-name">Pairwise</span>
+      <span id="folder"></span>
+      <div class="win-controls">
+        <button data-win="minimize" tabindex="-1" data-i18n-title="win.minimize">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" /></svg>
+        </button>
+        <button data-win="maximize" tabindex="-1" data-i18n-title="win.maximize">
+          <svg class="ic-max" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" /></svg>
+          <svg class="ic-restore" viewBox="0 0 10 10" aria-hidden="true">
+            <rect x="0.5" y="2.5" width="7" height="7" /><path d="M2.5 2.5v-2h7v7h-2" />
+          </svg>
+        </button>
+        <button data-win="close" tabindex="-1" data-i18n-title="win.close">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="stage" data-layout="2"></main>
+
+    <section id="empty">
+      <button class="btn primary" data-open tabindex="-1" data-i18n="app.openFolder"></button>
+      <p id="empty-sub"></p>
+      <dl class="keys">
+        <dt data-i18n="help.click"></dt><dd data-i18n="help.clickDesc"></dd>
+        <dt data-i18n="help.dragWheel"></dt><dd data-i18n="help.dragWheelDesc"></dd>
+        <dt>1 2 4</dt><dd data-i18n="help.layoutDesc"></dd>
+        <dt>Tab</dt><dd data-i18n="help.tabDesc"></dd>
+      </dl>
+    </section>
+
+    <nav id="dock">
+      <button class="dock-btn" data-open tabindex="-1">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h4l1.5 1.5h7.5v8h-13z" /></svg>
+        <span data-i18n="app.open"></span>
+      </button>
+      <span class="sep"></span>
+      <div class="seg" role="group">
+        <button data-layout="1" tabindex="-1" data-i18n-title="bar.layout:1">1</button>
+        <button data-layout="2" tabindex="-1" data-i18n-title="bar.layout:2">2</button>
+        <button data-layout="4" tabindex="-1" data-i18n-title="bar.layout:4">4</button>
+      </div>
+      <span id="zoom" data-i18n-title="bar.zoom"></span>
+      <span class="sep"></span>
+      <label class="switch" data-i18n-title="bar.rejectTitle">
+        <input type="checkbox" id="reject-toggle" tabindex="-1" />
+        <span class="track"><span class="thumb"></span></span>
+        <span data-i18n="bar.reject"></span>
+      </label>
+      <span class="sep"></span>
+      <div class="lang">
+        <button class="dock-btn" id="lang-btn" tabindex="-1" data-i18n-title="bar.language">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" />
+            <path d="M1.5 8h13M8 1.5c-2.2 2.4-2.2 10.6 0 13M8 1.5c2.2 2.4 2.2 10.6 0 13" />
+          </svg>
+          <span id="lang-code"></span>
+        </button>
+        <div id="lang-menu" role="menu" hidden></div>
+      </div>
+    </nav>
+
+    <div id="drop-overlay"><span data-i18n="app.dropOverlay"></span></div>
+    <div id="toast" role="status"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
